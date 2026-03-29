@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KLAU Admin — Marcas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --klau-primary: #1a56db;
+      --klau-dark:    #1a1a2e;
+      --klau-light:   #f5f7fa;
+      --sidebar-w:    240px;
+    }
+
+    body {
+      background: var(--klau-light);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ────────────────────────────────────────────── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--klau-dark);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .sidebar-logo .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .sidebar-logo .badge-admin {
+      font-size: 10px;
+      background: var(--klau-primary);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .sidebar-logo .subtitle {
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 0;
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      padding: 12px 20px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,.3);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      color: rgba(255,255,255,.65);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all .15s;
+    }
+
+    .nav-item a:hover {
+      background: rgba(255,255,255,.06);
+      color: white;
+    }
+
+    .nav-item a.active {
+      background: var(--klau-primary);
+      color: white;
+    }
+
+    .nav-item a i {
+      font-size: 17px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      background: var(--klau-primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .user-name  { font-size: 13px; font-weight: 600; color: white; }
+    .user-role  { font-size: 11px; color: rgba(255,255,255,.4); }
+
+    .btn-logout {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,.4);
+      cursor: pointer;
+      padding: 4px;
+      margin-left: auto;
+      transition: color .15s;
+    }
+    .btn-logout:hover { color: #ef4444; }
+
+    /* ── Main ───────────────────────────────────────────────── */
+    .main-content {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: white;
+      padding: 16px 28px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-title { font-size: 18px; font-weight: 700; color: var(--klau-dark); }
+    .topbar-sub   { font-size: 13px; color: #6b7280; margin-top: 1px; }
+
+    .btn-new {
+      background: var(--klau-primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .btn-new:hover { background: #1648c0; }
+
+    .page-body { padding: 24px 28px; flex: 1; }
+
+    /* ── Table card ─────────────────────────────────────────── */
+    .table-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f3f4f6;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      max-width: 300px;
+      position: relative;
+    }
+
+    .search-input i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      font-size: 15px;
+    }
+
+    .search-input input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    .search-input input:focus { border-color: var(--klau-primary); }
+
+    .table-count {
+      font-size: 13px;
+      color: #6b7280;
+      margin-left: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: #f9fafb;
+      padding: 12px 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      border-bottom: 1px solid #f3f4f6;
+      text-align: left;
+    }
+
+    tbody td {
+      padding: 14px 20px;
+      font-size: 14px;
+      color: var(--klau-dark);
+      border-bottom: 1px solid #f9fafb;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f9fafb; }
+
+    .brand-name {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #e8f0fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .btn-edit {
+      background: #eff6ff;
+      color: var(--klau-primary);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-edit:hover { background: #dbeafe; }
+
+    .btn-delete {
+      background: #fff0f0;
+      color: #dc2626;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-delete:hover { background: #fee2e2; }
+
+    /* ── Empty / Loading ────────────────────────────────────── */
+    .state-box {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9ca3af;
+    }
+
+    .state-box i { font-size: 40px; margin-bottom: 12px; display: block; }
+    .state-box p { font-size: 14px; margin: 0; }
+
+    /* ── Modal ──────────────────────────────────────────────── */
+    .modal-header { border-bottom: 1px solid #f3f4f6; }
+    .modal-footer { border-top: 1px solid #f3f4f6; }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--klau-dark);
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .form-control {
+      border-radius: 10px;
+      border: 1.5px solid #e5e7eb;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    .form-control:focus {
+      border-color: var(--klau-primary);
+      box-shadow: 0 0 0 3px rgba(26,86,219,.08);
+    }
+
+    .btn-save {
+      background: var(--klau-primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .btn-save:hover { background: #1648c0; }
+    .btn-save:disabled { opacity: .7; cursor: not-allowed; }
+
+    .btn-cancel {
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel:hover { background: #e5e7eb; }
+
+    .alert-form {
+      border-radius: 10px;
+      font-size: 13px;
+      padding: 10px 14px;
+    }
+
+    /* ── Toast ──────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ──────────────────────────────────────────────── -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div>
+      <span class="brand">KLAU</span>
+      <span class="badge-admin">Admin</span>
+    </div>
+    <div class="subtitle">Panel de Administración</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">General</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="../index.html">
+          <i class="bi bi-grid-1x2-fill"></i> Dashboard
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section">Catálogo</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="marcas.html" class="active">
+          <i class="bi bi-tag-fill"></i> Marcas
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="vehiculos.html">
+          <i class="bi bi-car-front-fill"></i> Vehículos
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="llaves.html">
+          <i class="bi bi-key-fill"></i> Llaves
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="precios.html">
+          <i class="bi bi-currency-dollar"></i> Precios
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section">Sistema</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="usuarios.html">
+          <i class="bi bi-people-fill"></i> Usuarios
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div>
+        <div class="user-name" id="user-name">Admin</div>
+        <div class="user-role">Administrador</div>
+      </div>
+      <button class="btn-logout" id="btn-logout" title="Cerrar sesión">
+        <i class="bi bi-box-arrow-right" style="font-size:18px"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ─────────────────────────────────────────────────── -->
+<div class="main-content">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Marcas</div>
+      <div class="topbar-sub">Gestión del catálogo de marcas</div>
+    </div>
+    <button class="btn-new" onclick="openModal()">
+      <i class="bi bi-plus-lg"></i> Nueva marca
+    </button>
+  </div>
+
+  <div class="page-body">
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div class="search-input">
+          <i class="bi bi-search"></i>
+          <input type="text" id="search" placeholder="Buscar marca..." oninput="filterTable()">
+        </div>
+        <div class="table-count" id="table-count"></div>
+      </div>
+      <div id="table-container">
+        <div class="state-box">
+          <div class="spinner-border text-primary mb-3" style="width:32px;height:32px"></div>
+          <p>Cargando marcas...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal crear/editar ────────────────────────────────────── -->
+<div class="modal fade" id="brand-modal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px;border:none">
+      <div class="modal-header px-4 pt-4 pb-3">
+        <h5 class="modal-title" id="modal-title">Nueva marca</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body px-4">
+        <div id="form-alert" class="alert alert-form" style="display:none"></div>
+        <div class="mb-3">
+          <label class="form-label">Nombre *</label>
+          <input type="text" class="form-control" id="f-name" placeholder="ej. Toyota">
+        </div>
+        <div class="mb-1">
+          <label class="form-label">País de origen</label>
+          <input type="text" class="form-control" id="f-country" placeholder="ej. Japón">
+        </div>
+      </div>
+      <div class="modal-footer px-4 pb-4 pt-3 gap-2">
+        <button class="btn-cancel" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn-save" id="btn-save" onclick="saveBrand()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal confirmar eliminar ──────────────────────────────── -->
+<div class="modal fade" id="delete-modal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content" style="border-radius:16px;border:none">
+      <div class="modal-body p-4 text-center">
+        <div style="width:52px;height:52px;background:#fff0f0;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px;color:#dc2626">
+          <i class="bi bi-trash3-fill"></i>
+        </div>
+        <h6 style="font-weight:700;color:#1a1a2e;margin-bottom:6px">¿Eliminar marca?</h6>
+        <p style="font-size:13px;color:#6b7280;margin-bottom:20px" id="delete-msg">
+          Esta acción no se puede deshacer.
+        </p>
+        <div class="d-flex gap-2">
+          <button class="btn-cancel w-100" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn-delete w-100" id="btn-confirm-delete" onclick="confirmDelete()">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ─────────────────────────────────────────────────── -->
+<div class="toast-container">
+  <div id="toast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="toast-msg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+  import api from '../../shared/api.js';
+
+  // ── Auth guard ─────────────────────────────────────────────
+  if (!api.isAuthenticated() || api.getRole() !== 'Admin') {
+    window.location.href = '../../login.html';
+  }
+
+  // ── User info ──────────────────────────────────────────────
+  const user = api.getUser();
+  if (user) {
+    document.getElementById('user-name').textContent   = user.nombre;
+    document.getElementById('user-avatar').textContent = user.nombre?.charAt(0).toUpperCase() ?? 'A';
+  }
+
+  document.getElementById('btn-logout').addEventListener('click', () => api.logout());
+
+  // ── State ──────────────────────────────────────────────────
+  let brands    = [];
+  let editingId = null;
+  let deletingId = null;
+  let brandModal, deleteModal, toastEl;
+
+  window.addEventListener('DOMContentLoaded', () => {
+    brandModal  = new bootstrap.Modal(document.getElementById('brand-modal'));
+    deleteModal = new bootstrap.Modal(document.getElementById('delete-modal'));
+    toastEl     = new bootstrap.Toast(document.getElementById('toast'), { delay: 3000 });
+    loadBrands();
+  });
+
+  // ── Load ───────────────────────────────────────────────────
+  async function loadBrands() {
+    const res = await api.brands.getAll();
+    if (!res?.success) return;
+    brands = res.data;
+    renderTable(brands);
+  }
+
+  // ── Render table ───────────────────────────────────────────
+  function renderTable(data) {
+    const container = document.getElementById('table-container');
+    document.getElementById('table-count').textContent = `${data.length} marcas`;
+
+    if (data.length === 0) {
+      container.innerHTML = `
+        <div class="state-box">
+          <i class="bi bi-tag"></i>
+          <p>No hay marcas registradas</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Marca</th>
+            <th>País</th>
+            <th style="text-align:right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.map(b => `
+            <tr>
+              <td>
+                <div class="brand-name">
+                  <div class="brand-icon">🏷️</div>
+                  ${b.name}
+                </div>
+              </td>
+              <td>${b.country ?? '—'}</td>
+              <td>
+                <div class="actions">
+                  <button class="btn-edit" onclick="openModal(${b.id}, '${b.name}', '${b.country ?? ''}')">
+                    <i class="bi bi-pencil-fill"></i> Editar
+                  </button>
+                  <button class="btn-delete" onclick="openDelete(${b.id}, '${b.name}')">
+                    <i class="bi bi-trash3-fill"></i> Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  // ── Filter ─────────────────────────────────────────────────
+  window.filterTable = function() {
+    const q = document.getElementById('search').value.toLowerCase();
+    renderTable(brands.filter(b =>
+      b.name.toLowerCase().includes(q) ||
+      (b.country ?? '').toLowerCase().includes(q)
+    ));
+  };
+
+  // ── Open modal ─────────────────────────────────────────────
+  window.openModal = function(id = null, name = '', country = '') {
+    editingId = id;
+    document.getElementById('modal-title').textContent = id ? 'Editar marca' : 'Nueva marca';
+    document.getElementById('f-name').value    = name;
+    document.getElementById('f-country').value = country;
+    document.getElementById('form-alert').style.display = 'none';
+    document.getElementById('btn-save').disabled = false;
+    brandModal.show();
+  };
+
+  // ── Save ───────────────────────────────────────────────────
+  window.saveBrand = async function() {
+    const name    = document.getElementById('f-name').value.trim();
+    const country = document.getElementById('f-country').value.trim();
+    const alert   = document.getElementById('form-alert');
+
+    if (!name) {
+      showFormAlert('El nombre de la marca es requerido', 'danger');
+      return;
+    }
+
+    document.getElementById('btn-save').disabled = true;
+
+    const dto = { name, country: country || null };
+    const res = editingId
+      ? await api.brands.update(editingId, dto)
+      : await api.brands.create(dto);
+
+    if (res?.success) {
+      brandModal.hide();
+      showToast(editingId ? 'Marca actualizada ✅' : 'Marca creada ✅', 'success');
+      await loadBrands();
+    } else {
+      showFormAlert(res?.message ?? 'Error al guardar', 'danger');
+      document.getElementById('btn-save').disabled = false;
+    }
+  };
+
+  // ── Delete ─────────────────────────────────────────────────
+  window.openDelete = function(id, name) {
+    deletingId = id;
+    document.getElementById('delete-msg').textContent =
+      `¿Estás seguro que deseas eliminar "${name}"?`;
+    deleteModal.show();
+  };
+
+  window.confirmDelete = async function() {
+    const res = await api.brands.delete(deletingId);
+    deleteModal.hide();
+
+    if (res?.success) {
+      showToast('Marca eliminada ✅', 'success');
+      await loadBrands();
+    } else {
+      showToast(
+        'No se puede eliminar esta marca porque tiene vehículos asignados ❌',
+        'danger'
+      );
+    }
+  };
+
+  // ── Helpers ────────────────────────────────────────────────
+  function showFormAlert(msg, type) {
+    const el = document.getElementById('form-alert');
+    el.className = `alert alert-${type} alert-form`;
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+    toast.className = `toast align-items-center border-0 text-white bg-${type === 'success' ? 'success' : 'danger'}`;
+    toastMsg.textContent = msg;
+    toastEl.show();
+  }
+</script>
+
+</body>
+</html>

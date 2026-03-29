@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KLAU POS — Catálogo de Llaves</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --klau-primary: #1a56db;
+      --klau-dark:    #1a1a2e;
+      --klau-light:   #f5f7fa;
+      --sidebar-w:    240px;
+    }
+
+    body {
+      background: var(--klau-light);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ────────────────────────────────────────────── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--klau-dark);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .sidebar-logo .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .sidebar-logo .badge-pos {
+      font-size: 10px;
+      background: #16a34a;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .sidebar-logo .subtitle {
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 0;
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      padding: 12px 20px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,.3);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      color: rgba(255,255,255,.65);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all .15s;
+    }
+
+    .nav-item a:hover {
+      background: rgba(255,255,255,.06);
+      color: white;
+    }
+
+    .nav-item a.active {
+      background: #16a34a;
+      color: white;
+    }
+
+    .nav-item a i {
+      font-size: 17px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .badge-premium {
+      font-size: 9px;
+      background: #f59e0b;
+      color: white;
+      padding: 1px 6px;
+      border-radius: 20px;
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      background: #16a34a;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .user-name  { font-size: 13px; font-weight: 600; color: white; }
+    .user-role  { font-size: 11px; color: rgba(255,255,255,.4); }
+
+    .btn-logout {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,.4);
+      cursor: pointer;
+      padding: 4px;
+      margin-left: auto;
+      transition: color .15s;
+    }
+    .btn-logout:hover { color: #ef4444; }
+
+    /* ── Main ───────────────────────────────────────────────── */
+    .main-content {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: white;
+      padding: 16px 28px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-title { font-size: 18px; font-weight: 700; color: var(--klau-dark); }
+    .topbar-sub   { font-size: 13px; color: #6b7280; margin-top: 1px; }
+
+    .page-body { padding: 24px 28px; flex: 1; }
+
+    /* ── Filters ────────────────────────────────────────────── */
+    .filter-card {
+      background: white;
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      margin-bottom: 20px;
+    }
+
+    .form-control, .form-select {
+      border-radius: 10px;
+      border: 1.5px solid #e5e7eb;
+      font-size: 14px;
+      padding: 9px 12px;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--klau-primary);
+      box-shadow: 0 0 0 3px rgba(26,86,219,.08);
+    }
+
+    .btn-search {
+      background: var(--klau-primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background .15s;
+    }
+
+    .btn-search:hover { background: #1648c0; }
+
+    .btn-clear {
+      background: #f3f4f6;
+      color: #6b7280;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background .15s;
+    }
+
+    .btn-clear:hover { background: #e5e7eb; }
+
+    /* ── Results ────────────────────────────────────────────── */
+    .results-info {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+
+    /* ── Vehicle card ───────────────────────────────────────── */
+    .vehicle-card {
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      margin-bottom: 10px;
+      border: 1.5px solid transparent;
+      overflow: hidden;
+      transition: border-color .15s;
+    }
+
+    .vehicle-card.open { border-color: var(--klau-primary); }
+
+    .vehicle-header {
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .vehicle-header:hover { background: #f9fafb; }
+
+    .vehicle-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-gmc        { background: #e8f0fe; }
+    .brand-hyundai    { background: #f0f4ff; }
+    .brand-seat       { background: #fff0f0; }
+    .brand-chevrolet  { background: #fef9c3; }
+    .brand-ford       { background: #e0f2fe; }
+    .brand-nissan     { background: #f0fdf4; }
+    .brand-toyota     { background: #fff7ed; }
+    .brand-honda      { background: #fdf4ff; }
+    .brand-volkswagen { background: #f0fdf4; }
+    .brand-kia        { background: #fff1f2; }
+    .brand-mazda      { background: #fef3c7; }
+    .brand-jeep       { background: #ecfdf5; }
+    .brand-dodge      { background: #fef2f2; }
+    .brand-default    { background: #f3f4f6; }
+
+    .vehicle-info { flex: 1; min-width: 0; }
+
+    .vehicle-info h6 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--klau-dark);
+      margin: 0;
+    }
+
+    .vehicle-info p {
+      font-size: 12px;
+      color: #6b7280;
+      margin: 2px 0 0;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #e8f0fe;
+      color: var(--klau-primary);
+      text-transform: uppercase;
+    }
+
+    .chevron {
+      color: #9ca3af;
+      transition: transform .2s;
+      font-size: 18px;
+    }
+
+    .vehicle-card.open .chevron { transform: rotate(180deg); }
+
+    /* ── Detail ─────────────────────────────────────────────── */
+    .vehicle-detail {
+      display: none;
+      border-top: 1px solid #f3f4f6;
+      padding: 16px 18px;
+    }
+
+    .vehicle-card.open .vehicle-detail { display: block; }
+
+    .detail-section {
+      font-size: 10px;
+      font-weight: 700;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 8px;
+      margin-top: 16px;
+    }
+
+    .detail-section:first-child { margin-top: 0; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .detail-item {
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .detail-item .label {
+      font-size: 11px;
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    .detail-item .value {
+      font-size: 13px;
+      color: var(--klau-dark);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .cuts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cut-pill {
+      background: #eff6ff;
+      color: var(--klau-primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tool-pill {
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    .manual-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .manual-badge.yes { background: #f0fdf4; color: #16a34a; }
+    .manual-badge.no  { background: #fff7ed; color: #ea580c; }
+
+    /* ── Empty / Loading ────────────────────────────────────── */
+    .state-box {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9ca3af;
+    }
+
+    .state-box i { font-size: 48px; margin-bottom: 12px; display: block; }
+    .state-box p { font-size: 14px; margin: 0; }
+
+    .spinner-border {
+      width: 32px;
+      height: 32px;
+      border-width: 3px;
+      color: var(--klau-primary);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ──────────────────────────────────────────────── -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div>
+      <span class="brand">KLAU</span>
+      <span class="badge-pos">POS</span>
+    </div>
+    <div class="subtitle">Punto de Venta</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">General</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="../index.html">
+          <i class="bi bi-grid-1x2-fill"></i> Dashboard
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section">Ventas</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="nueva-venta.html">
+          <i class="bi bi-plus-circle-fill"></i> Nueva Venta
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="historial.html">
+          <i class="bi bi-clock-history"></i> Historial
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="clientes.html">
+          <i class="bi bi-people-fill"></i> Clientes
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section">Módulos</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="catalogo.html" class="active">
+          <i class="bi bi-key-fill"></i> Catálogo de Llaves
+          <span class="badge-premium">PREMIUM</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="user-avatar">V</div>
+      <div>
+        <div class="user-name" id="user-name">Vendedor</div>
+        <div class="user-role">Punto de Venta</div>
+      </div>
+      <button class="btn-logout" id="btn-logout" title="Cerrar sesión">
+        <i class="bi bi-box-arrow-right" style="font-size:18px"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ─────────────────────────────────────────────────── -->
+<div class="main-content">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Catálogo de Llaves</div>
+      <div class="topbar-sub" id="results-count">Cargando...</div>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- Filters -->
+    <div class="filter-card">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-sm-4 col-lg-3">
+          <label class="form-label fw-semibold" style="font-size:12px">Marca</label>
+          <select class="form-select" id="f-brand">
+            <option value="">Todas las marcas</option>
+          </select>
+        </div>
+        <div class="col-12 col-sm-4 col-lg-3">
+          <label class="form-label fw-semibold" style="font-size:12px">Modelo</label>
+          <input type="text" class="form-control" id="f-model" placeholder="ej. Corolla">
+        </div>
+        <div class="col-12 col-sm-4 col-lg-2">
+          <label class="form-label fw-semibold" style="font-size:12px">Año</label>
+          <input type="number" class="form-control" id="f-year" placeholder="ej. 2018" min="1990" max="2030">
+        </div>
+        <div class="col-12 col-lg-4 d-flex gap-2">
+          <button class="btn-search w-100" id="btn-search">
+            <i class="bi bi-search me-1"></i> Buscar
+          </button>
+          <button class="btn-clear" id="btn-clear">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results-info" class="results-info"></div>
+    <div id="results"></div>
+
+  </div>
+</div>
+
+<script type="module">
+  import api from '../../shared/api.js';
+
+  // ── Auth guard ─────────────────────────────────────────────
+  if (!api.isAuthenticated()) {
+    window.location.href = '../../login.html';
+  }
+
+  // ── User info ──────────────────────────────────────────────
+  const user = api.getUser();
+  if (user) {
+    document.getElementById('user-name').textContent   = user.nombre;
+    document.getElementById('user-avatar').textContent = user.nombre?.charAt(0).toUpperCase() ?? 'V';
+  }
+
+  document.getElementById('btn-logout').addEventListener('click', () => api.logout());
+
+  // ── Brand colors ───────────────────────────────────────────
+  const brandClass = {
+    'GMC':        'brand-gmc',
+    'HYUNDAI':    'brand-hyundai',
+    'SEAT':       'brand-seat',
+    'CHEVROLET':  'brand-chevrolet',
+    'FORD':       'brand-ford',
+    'NISSAN':     'brand-nissan',
+    'TOYOTA':     'brand-toyota',
+    'HONDA':      'brand-honda',
+    'VOLKSWAGEN': 'brand-volkswagen',
+    'KIA':        'brand-kia',
+    'MAZDA':      'brand-mazda',
+    'JEEP':       'brand-jeep',
+    'DODGE':      'brand-dodge',
+  };
+
+  const brandEmoji = {
+    'GMC': '🚙', 'HYUNDAI': '🚘', 'SEAT': '🚗',
+    'CHEVROLET': '🚐', 'FORD': '🛻', 'NISSAN': '🚗',
+    'TOYOTA': '🚙', 'HONDA': '🚗', 'VOLKSWAGEN': '🚗',
+    'KIA': '🚘', 'MAZDA': '🚗', 'JEEP': '🚙', 'DODGE': '🚗'
+  };
+
+  // ── State ──────────────────────────────────────────────────
+  let vehicles = [];
+  let keys     = {};
+
+  // ── Load brands ────────────────────────────────────────────
+  async function loadBrands() {
+    const res = await api.brands.getAll();
+    if (!res?.success) return;
+
+    const sel = document.getElementById('f-brand');
+    res.data.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value       = b.name;
+      opt.textContent = b.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  // ── Load vehicles ──────────────────────────────────────────
+  async function loadVehicles(params = {}) {
+    const results = document.getElementById('results');
+    const count   = document.getElementById('results-count');
+
+    results.innerHTML = `
+      <div class="state-box">
+        <div class="spinner-border mb-3"></div>
+        <p>Cargando catálogo...</p>
+      </div>`;
+
+    try {
+      const res = await api.vehicles.getAll(params);
+      if (!res?.success) throw new Error();
+
+      vehicles = res.data;
+      count.textContent = `${vehicles.length} vehículos encontrados`;
+      document.getElementById('results-info').textContent =
+        vehicles.length > 0 ? `Mostrando ${vehicles.length} resultados` : '';
+
+      renderVehicles();
+    } catch(e) {
+      results.innerHTML = `
+        <div class="state-box">
+          <i class="bi bi-exclamation-circle text-danger"></i>
+          <p>Error al cargar el catálogo</p>
+        </div>`;
+    }
+  }
+
+  // ── Render vehicles ────────────────────────────────────────
+  function renderVehicles() {
+    const results = document.getElementById('results');
+
+    if (vehicles.length === 0) {
+      results.innerHTML = `
+        <div class="state-box">
+          <i class="bi bi-search"></i>
+          <p>No se encontraron vehículos con esos filtros</p>
+        </div>`;
+      return;
+    }
+
+    results.innerHTML = vehicles.map((v, i) => `
+      <div class="vehicle-card" id="card-${i}">
+        <div class="vehicle-header" onclick="toggleCard(${i}, ${v.id})">
+          <div class="vehicle-icon ${brandClass[v.brand] || 'brand-default'}">
+            ${brandEmoji[v.brand] || '🔑'}
+          </div>
+          <div class="vehicle-info">
+            <h6>${v.brand} ${v.model}</h6>
+            <p>
+              <span class="brand-badge">${v.brand}</span>
+              ${v.yearStart} – ${v.yearEnd}
+            </p>
+          </div>
+          <i class="bi bi-chevron-down chevron"></i>
+        </div>
+        <div class="vehicle-detail" id="detail-${i}">
+          <div class="state-box" style="padding:20px">
+            <div class="spinner-border" style="width:24px;height:24px;border-width:2px"></div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Toggle card ────────────────────────────────────────────
+  window.toggleCard = async function(idx, vehicleId) {
+    const card   = document.getElementById(`card-${idx}`);
+    const detail = document.getElementById(`detail-${idx}`);
+    const isOpen = card.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.vehicle-card.open').forEach(c => c.classList.remove('open'));
+
+    if (isOpen) return;
+
+    card.classList.add('open');
+
+    // Load keys if not cached
+    if (!keys[vehicleId]) {
+      const res = await api.carkeys.getByVehicle(vehicleId);
+      keys[vehicleId] = res?.success ? res.data : [];
+    }
+
+    renderDetail(detail, keys[vehicleId]);
+  };
+
+  // ── Render detail ──────────────────────────────────────────
+  function renderDetail(container, keyList) {
+    if (!keyList || keyList.length === 0) {
+      container.innerHTML = `
+        <div class="state-box" style="padding:20px">
+          <i class="bi bi-key" style="font-size:32px"></i>
+          <p>Sin información de llaves</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = keyList.map((k, i) => `
+      <div ${i > 0 ? 'style="margin-top:20px;padding-top:20px;border-top:1px solid #f3f4f6"' : ''}>
+
+        <div class="detail-section">Control remoto</div>
+        <div class="detail-grid">
+          ${field('FCC ID', k.fccId)}
+          ${field('Frecuencia', k.frequency)}
+          ${field('Pila', k.battery)}
+          ${field('Código requerido', k.codeRequired)}
+        </div>
+
+        <div class="detail-section">Llave y Transponder</div>
+        <div class="detail-grid">
+          ${field('Sistema', k.system)}
+          ${field('Transponder', k.transponder)}
+          ${field('Lishi / AP', k.lishiAp)}
+        </div>
+
+        <div class="detail-section">Cortes</div>
+        <div class="cuts-list">
+          ${k.cuts?.map(c => `<span class="cut-pill">${c.type}: ${c.value}</span>`).join('') || '—'}
+        </div>
+
+        <div class="detail-section">Referencias</div>
+        <div class="detail-grid">
+          ${field('Xhorse', k.xhorse)}
+          ${field('KeyDIY', k.keydiy)}
+        </div>
+
+        <div class="detail-section">Programación manual</div>
+        <span class="manual-badge ${k.manualProgramming ? 'yes' : 'no'}">
+          <i class="bi bi-${k.manualProgramming ? 'check-circle-fill' : 'x-circle-fill'}"></i>
+          ${k.manualProgramming ? 'Disponible' : 'Solo con equipo'}
+        </span>
+
+        ${k.tools?.length > 0 ? `
+          <div class="detail-section">Equipos de programación</div>
+          <div class="tools-list">
+            ${k.tools.map(t => `<span class="tool-pill">${t}</span>`).join('')}
+          </div>
+        ` : ''}
+
+        ${k.notes ? `
+          <div class="detail-section">Nota</div>
+          <div style="font-size:13px;color:#6b7280;background:#f9fafb;padding:10px 12px;border-radius:8px">
+            ${k.notes}
+          </div>
+        ` : ''}
+
+        ${k.price ? `
+          <div class="detail-section">Precio</div>
+          <div style="font-size:20px;font-weight:800;color:#16a34a">
+            $${Number(k.price).toLocaleString('es-MX', {minimumFractionDigits: 2})}
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+  }
+
+  function field(label, value) {
+    if (!value) return '';
+    return `
+      <div class="detail-item">
+        <div class="label">${label}</div>
+        <div class="value">${value}</div>
+      </div>`;
+  }
+
+  // ── Search ─────────────────────────────────────────────────
+  document.getElementById('btn-search').addEventListener('click', () => {
+    const brand = document.getElementById('f-brand').value;
+    const model = document.getElementById('f-model').value.trim();
+    const year  = document.getElementById('f-year').value;
+
+    const params = {};
+    if (brand) params.brand = brand;
+    if (model) params.model = model;
+    if (year)  params.year  = year;
+
+    keys = {}; // reset cache
+    loadVehicles(params);
+  });
+
+  // ── Clear ──────────────────────────────────────────────────
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    document.getElementById('f-brand').value = '';
+    document.getElementById('f-model').value = '';
+    document.getElementById('f-year').value  = '';
+    keys = {};
+    loadVehicles();
+  });
+
+  // ── Enter key ──────────────────────────────────────────────
+  ['f-model', 'f-year'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('btn-search').click();
+    });
+  });
+
+  // ── Init ───────────────────────────────────────────────────
+  loadBrands();
+  loadVehicles();
+</script>
+
+</body>
+</html>

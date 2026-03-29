@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KLAU POS — Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --klau-primary: #1a56db;
+      --klau-dark:    #1a1a2e;
+      --klau-light:   #f5f7fa;
+      --sidebar-w:    240px;
+    }
+
+    body {
+      background: var(--klau-light);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ────────────────────────────────────────────── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--klau-dark);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .sidebar-logo .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .sidebar-logo .badge-pos {
+      font-size: 10px;
+      background: #16a34a;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .sidebar-logo .subtitle {
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 0;
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      padding: 12px 20px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,.3);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      color: rgba(255,255,255,.65);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all .15s;
+    }
+
+    .nav-item a:hover {
+      background: rgba(255,255,255,.06);
+      color: white;
+    }
+
+    .nav-item a.active {
+      background: #16a34a;
+      color: white;
+    }
+
+    .nav-item a i {
+      font-size: 17px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .badge-premium {
+      font-size: 9px;
+      background: #f59e0b;
+      color: white;
+      padding: 1px 6px;
+      border-radius: 20px;
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      background: #16a34a;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .user-role {
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+    }
+
+    .btn-logout {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,.4);
+      cursor: pointer;
+      padding: 4px;
+      margin-left: auto;
+      transition: color .15s;
+    }
+
+    .btn-logout:hover { color: #ef4444; }
+
+    /* ── Main ───────────────────────────────────────────────── */
+    .main-content {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: white;
+      padding: 16px 28px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--klau-dark);
+    }
+
+    .topbar-sub {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 1px;
+    }
+
+    .page-body {
+      padding: 28px;
+      flex: 1;
+    }
+
+    /* ── Stat cards ─────────────────────────────────────────── */
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stat-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.green  { background: #f0fdf4; color: #16a34a; }
+    .stat-icon.blue   { background: #eff6ff; color: var(--klau-primary); }
+    .stat-icon.orange { background: #fff7ed; color: #ea580c; }
+    .stat-icon.yellow { background: #fefce8; color: #ca8a04; }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--klau-dark);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    /* ── Quick access ───────────────────────────────────────── */
+    .quick-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      cursor: pointer;
+      transition: box-shadow .15s, transform .1s;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+      position: relative;
+    }
+
+    .quick-card:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,.10);
+      transform: translateY(-2px);
+      color: inherit;
+    }
+
+    .quick-card i {
+      font-size: 28px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .quick-card h6 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--klau-dark);
+      margin-bottom: 4px;
+    }
+
+    .quick-card p {
+      font-size: 12px;
+      color: #6b7280;
+      margin: 0;
+    }
+
+    .quick-card .premium-tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 9px;
+      background: #f59e0b;
+      color: white;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    /* ── Welcome banner ─────────────────────────────────────── */
+    .welcome-banner {
+      background: linear-gradient(135deg, #1a56db 0%, #1a1a2e 100%);
+      border-radius: 16px;
+      padding: 24px 28px;
+      color: white;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .welcome-banner h5 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 13px;
+      opacity: .75;
+      margin: 0;
+    }
+
+    .welcome-banner i {
+      font-size: 48px;
+      opacity: .2;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ──────────────────────────────────────────────── -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div>
+      <span class="brand">KLAU</span>
+      <span class="badge-pos">POS</span>
+    </div>
+    <div class="subtitle">Punto de Venta</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">General</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="index.html" class="active">
+          <i class="bi bi-grid-1x2-fill"></i> Dashboard
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section">Ventas</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="pages/nueva-venta.html">
+          <i class="bi bi-plus-circle-fill"></i> Nueva Venta
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="pages/historial.html">
+          <i class="bi bi-clock-history"></i> Historial
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="pages/clientes.html">
+          <i class="bi bi-people-fill"></i> Clientes
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-section">Módulos</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="pages/catalogo.html">
+          <i class="bi bi-key-fill"></i> Catálogo de Llaves
+          <span class="badge-premium">PREMIUM</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="user-avatar">V</div>
+      <div>
+        <div class="user-name" id="user-name">Vendedor</div>
+        <div class="user-role">Punto de Venta</div>
+      </div>
+      <button class="btn-logout" id="btn-logout" title="Cerrar sesión">
+        <i class="bi bi-box-arrow-right" style="font-size:18px"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ─────────────────────────────────────────────────── -->
+<div class="main-content">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Dashboard</div>
+      <div class="topbar-sub" id="topbar-date"></div>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- Welcome banner -->
+    <div class="welcome-banner">
+      <div>
+        <h5>Bienvenido, <span id="welcome-name">Vendedor</span> 👋</h5>
+        <p>¿Qué vas a hacer hoy?</p>
+      </div>
+      <i class="bi bi-key-fill"></i>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="bi bi-receipt"></i></div>
+          <div>
+            <div class="stat-value">0</div>
+            <div class="stat-label">Ventas hoy</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+          <div>
+            <div class="stat-value">0</div>
+            <div class="stat-label">Clientes atendidos</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="bi bi-currency-dollar"></i></div>
+          <div>
+            <div class="stat-value">$0</div>
+            <div class="stat-label">Total del día</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-icon yellow"><i class="bi bi-key-fill"></i></div>
+          <div>
+            <div class="stat-value" id="stat-keys">—</div>
+            <div class="stat-label">Llaves en catálogo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick access -->
+    <h6 class="fw-bold text-muted mb-3" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">
+      Acceso rápido
+    </h6>
+    <div class="row g-3">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <a href="pages/nueva-venta.html" class="quick-card">
+          <i class="bi bi-plus-circle-fill" style="color:#16a34a"></i>
+          <h6>Nueva Venta</h6>
+          <p>Registrar una nueva venta o servicio</p>
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <a href="pages/catalogo.html" class="quick-card">
+          <i class="bi bi-key-fill" style="color:var(--klau-primary)"></i>
+          <h6>Catálogo de Llaves</h6>
+          <p>Consultar transponders y cortes</p>
+          <span class="premium-tag">PREMIUM</span>
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <a href="pages/clientes.html" class="quick-card">
+          <i class="bi bi-people-fill" style="color:#9333ea"></i>
+          <h6>Clientes</h6>
+          <p>Buscar o registrar clientes</p>
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <a href="pages/historial.html" class="quick-card">
+          <i class="bi bi-clock-history" style="color:#ea580c"></i>
+          <h6>Historial</h6>
+          <p>Ver ventas y servicios anteriores</p>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+  import api from '../shared/api.js';
+
+  // ── Auth guard ─────────────────────────────────────────────
+  if (!api.isAuthenticated()) {
+    window.location.href = '../login.html';
+  }
+
+  // ── User info ──────────────────────────────────────────────
+  const user = api.getUser();
+  if (user) {
+    document.getElementById('user-name').textContent    = user.nombre;
+    document.getElementById('welcome-name').textContent = user.nombre?.split(' ')[0];
+    document.getElementById('user-avatar').textContent  = user.nombre?.charAt(0).toUpperCase() ?? 'V';
+  }
+
+  // ── Fecha ──────────────────────────────────────────────────
+  const now = new Date();
+  document.getElementById('topbar-date').textContent = now.toLocaleDateString('es-MX', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  // ── Logout ─────────────────────────────────────────────────
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    api.logout();
+  });
+
+  // ── Stats ──────────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const res = await api.vehicles.getAll();
+      document.getElementById('stat-keys').textContent =
+        res?.data?.length ?? '—';
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  loadStats();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KLAU Admin — Llaves</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --klau-primary: #1a56db;
+      --klau-dark:    #1a1a2e;
+      --klau-light:   #f5f7fa;
+      --sidebar-w:    240px;
+    }
+
+    body {
+      background: var(--klau-light);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--klau-dark);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .sidebar-logo .brand { font-size: 20px; font-weight: 800; color: white; }
+
+    .sidebar-logo .badge-admin {
+      font-size: 10px; background: var(--klau-primary);
+      color: white; padding: 2px 8px; border-radius: 20px;
+      font-weight: 600; margin-left: 8px;
+    }
+
+    .sidebar-logo .subtitle { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 2px; }
+
+    .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+
+    .nav-section {
+      padding: 12px 20px 4px; font-size: 10px; font-weight: 700;
+      color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .08em;
+    }
+
+    .nav-item a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 20px; color: rgba(255,255,255,.65);
+      text-decoration: none; font-size: 14px; font-weight: 500; transition: all .15s;
+    }
+
+    .nav-item a:hover { background: rgba(255,255,255,.06); color: white; }
+    .nav-item a.active { background: var(--klau-primary); color: white; }
+    .nav-item a i { font-size: 17px; width: 20px; text-align: center; }
+
+    .sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.08); }
+    .user-info { display: flex; align-items: center; gap: 10px; }
+
+    .user-avatar {
+      width: 34px; height: 34px; background: var(--klau-primary);
+      border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; color: white; font-weight: 700;
+      font-size: 14px; flex-shrink: 0;
+    }
+
+    .user-name  { font-size: 13px; font-weight: 600; color: white; }
+    .user-role  { font-size: 11px; color: rgba(255,255,255,.4); }
+
+    .btn-logout {
+      background: none; border: none; color: rgba(255,255,255,.4);
+      cursor: pointer; padding: 4px; margin-left: auto; transition: color .15s;
+    }
+    .btn-logout:hover { color: #ef4444; }
+
+    .main-content { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .topbar {
+      background: white; padding: 16px 28px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .topbar-title { font-size: 18px; font-weight: 700; color: var(--klau-dark); }
+    .topbar-sub   { font-size: 13px; color: #6b7280; margin-top: 1px; }
+
+    .page-body { padding: 24px 28px; flex: 1; }
+
+    /* ── Filters ────────────────────────────────────────────── */
+    .filter-card {
+      background: white; border-radius: 14px;
+      padding: 16px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      margin-bottom: 20px;
+    }
+
+    .form-control, .form-select {
+      border-radius: 10px; border: 1.5px solid #e5e7eb;
+      font-size: 14px; padding: 9px 12px;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--klau-primary);
+      box-shadow: 0 0 0 3px rgba(26,86,219,.08);
+    }
+
+    .btn-search {
+      background: var(--klau-primary); color: white;
+      border: none; border-radius: 10px;
+      padding: 9px 20px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background .15s;
+    }
+    .btn-search:hover { background: #1648c0; }
+
+    .btn-clear {
+      background: #f3f4f6; color: #6b7280;
+      border: none; border-radius: 10px;
+      padding: 9px 14px; font-size: 14px; cursor: pointer;
+    }
+    .btn-clear:hover { background: #e5e7eb; }
+
+    /* ── Cards ──────────────────────────────────────────────── */
+    .key-card {
+      background: white; border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      margin-bottom: 10px;
+      border: 1.5px solid transparent;
+      overflow: hidden; transition: border-color .15s;
+    }
+
+    .key-card.open { border-color: var(--klau-primary); }
+
+    .key-header {
+      padding: 14px 18px; cursor: pointer;
+      display: flex; align-items: center; gap: 12px;
+      user-select: none;
+    }
+
+    .key-header:hover { background: #f9fafb; }
+
+    .key-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: #eff6ff; display: flex; align-items: center;
+      justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+
+    .key-info { flex: 1; min-width: 0; }
+    .key-info h6 { font-size: 15px; font-weight: 700; color: var(--klau-dark); margin: 0; }
+    .key-info p  { font-size: 12px; color: #6b7280; margin: 2px 0 0; }
+
+    .brand-pill {
+      font-size: 10px; font-weight: 700; padding: 2px 8px;
+      border-radius: 20px; background: #e8f0fe;
+      color: var(--klau-primary); text-transform: uppercase;
+    }
+
+    .key-actions { display: flex; gap: 6px; align-items: center; }
+
+    .btn-edit-sm {
+      background: #eff6ff; color: var(--klau-primary);
+      border: none; border-radius: 8px;
+      padding: 6px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background .15s;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .btn-edit-sm:hover { background: #dbeafe; }
+
+    .btn-price {
+      background: #f0fdf4; color: #16a34a;
+      border: none; border-radius: 8px;
+      padding: 6px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background .15s;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .btn-price:hover { background: #dcfce7; }
+
+    .chevron { color: #9ca3af; transition: transform .2s; font-size: 18px; }
+    .key-card.open .chevron { transform: rotate(180deg); }
+
+    /* ── Detail ─────────────────────────────────────────────── */
+    .key-detail {
+      display: none; border-top: 1px solid #f3f4f6;
+      padding: 16px 18px;
+    }
+
+    .key-card.open .key-detail { display: block; }
+
+    .detail-section {
+      font-size: 10px; font-weight: 700; color: #9ca3af;
+      text-transform: uppercase; letter-spacing: .06em;
+      margin-bottom: 8px; margin-top: 16px;
+    }
+    .detail-section:first-child { margin-top: 0; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .detail-item {
+      background: #f9fafb; border-radius: 8px; padding: 8px 12px;
+    }
+
+    .detail-item .label { font-size: 11px; color: #9ca3af; font-weight: 600; }
+    .detail-item .value { font-size: 13px; color: var(--klau-dark); font-weight: 600; margin-top: 2px; }
+
+    .cut-pill {
+      background: #eff6ff; color: var(--klau-primary);
+      font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 20px;
+    }
+
+    .tool-pill {
+      background: #f3f4f6; color: #374151;
+      font-size: 11px; font-weight: 500;
+      padding: 3px 9px; border-radius: 20px;
+    }
+
+    .price-badge {
+      font-size: 20px; font-weight: 800; color: #16a34a;
+    }
+
+    .no-price {
+      font-size: 13px; color: #9ca3af; font-style: italic;
+    }
+
+    /* ── States ─────────────────────────────────────────────── */
+    .state-box {
+      text-align: center; padding: 60px 20px; color: #9ca3af;
+    }
+    .state-box i { font-size: 40px; margin-bottom: 12px; display: block; }
+    .state-box p { font-size: 14px; margin: 0; }
+
+    .results-count { font-size: 13px; color: #6b7280; margin-bottom: 12px; }
+
+    /* ── Modal precio ───────────────────────────────────────── */
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--klau-dark); }
+    .form-label  { font-size: 13px; font-weight: 600; color: #374151; }
+
+    .price-input-wrap {
+      position: relative;
+    }
+
+    .price-input-wrap span {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px; font-weight: 700; color: #6b7280;
+    }
+
+    .price-input-wrap input {
+      padding-left: 28px;
+      font-size: 20px; font-weight: 700;
+    }
+
+    .btn-save {
+      background: var(--klau-primary); color: white;
+      border: none; border-radius: 10px;
+      padding: 10px 24px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background .15s;
+    }
+    .btn-save:hover { background: #1648c0; }
+    .btn-save:disabled { opacity: .7; cursor: not-allowed; }
+
+    .btn-cancel {
+      background: #f3f4f6; color: #374151;
+      border: none; border-radius: 10px;
+      padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-cancel:hover { background: #e5e7eb; }
+
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ──────────────────────────────────────────────── -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div>
+      <span class="brand">KLAU</span>
+      <span class="badge-admin">Admin</span>
+    </div>
+    <div class="subtitle">Panel de Administración</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">General</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="../index.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      </li>
+    </ul>
+
+    <div class="nav-section">Catálogo</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="marcas.html"><i class="bi bi-tag-fill"></i> Marcas</a>
+      </li>
+      <li class="nav-item">
+        <a href="vehiculos.html"><i class="bi bi-car-front-fill"></i> Vehículos</a>
+      </li>
+      <li class="nav-item">
+        <a href="llaves.html" class="active"><i class="bi bi-key-fill"></i> Llaves</a>
+      </li>
+      <li class="nav-item">
+        <a href="precios.html"><i class="bi bi-currency-dollar"></i> Precios</a>
+      </li>
+    </ul>
+
+    <div class="nav-section">Sistema</div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a href="usuarios.html"><i class="bi bi-people-fill"></i> Usuarios</a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div>
+        <div class="user-name" id="user-name">Admin</div>
+        <div class="user-role">Administrador</div>
+      </div>
+      <button class="btn-logout" id="btn-logout">
+        <i class="bi bi-box-arrow-right" style="font-size:18px"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ─────────────────────────────────────────────────── -->
+<div class="main-content">
+  <div class="topbar">
+  <div>
+    <div class="topbar-title">Llaves</div>
+    <div class="topbar-sub">Gestión del catálogo de llaves automotrices</div>
+  </div>
+  <a href="llave-form.html" class="btn-new" style="text-decoration:none">
+    <i class="bi bi-plus-lg"></i> Nueva llave
+  </a>
+</div>
+
+  <div class="page-body">
+
+    <!-- Filters -->
+    <div class="filter-card">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-sm-4 col-lg-3">
+          <label class="form-label fw-semibold" style="font-size:12px">Marca</label>
+          <select class="form-select" id="f-brand">
+            <option value="">Todas las marcas</option>
+          </select>
+        </div>
+        <div class="col-12 col-sm-4 col-lg-3">
+          <label class="form-label fw-semibold" style="font-size:12px">Modelo</label>
+          <select class="form-select" id="f-model">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="col-12 col-sm-4 col-lg-2">
+          <label class="form-label fw-semibold" style="font-size:12px">Año</label>
+          <input type="number" class="form-control" id="f-year" placeholder="ej. 2018">
+        </div>
+        <div class="col-12 col-lg-4 d-flex gap-2">
+          <button class="btn-search w-100" id="btn-search">
+            <i class="bi bi-search me-1"></i> Buscar
+          </button>
+          <button class="btn-clear" id="btn-clear">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-count" id="results-count"></div>
+    <div id="results"></div>
+
+  </div>
+</div>
+
+<!-- ── Modal precio ──────────────────────────────────────────── -->
+<div class="modal fade" id="price-modal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content" style="border-radius:16px;border:none">
+      <div class="modal-header px-4 pt-4 pb-3">
+        <h5 class="modal-title">Actualizar precio</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body px-4">
+        <p style="font-size:13px;color:#6b7280" id="price-vehicle-name"></p>
+        <div class="price-input-wrap">
+          <span>$</span>
+          <input type="number" class="form-control" id="f-price"
+            min="0" step="1" placeholder="0">
+        </div>
+      </div>
+      <div class="modal-footer px-4 pb-4 pt-3 gap-2">
+        <button class="btn-cancel" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn-save" id="btn-save-price" onclick="savePrice()">
+          Guardar precio
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ─────────────────────────────────────────────────── -->
+<div class="toast-container">
+  <div id="toast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="toast-msg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+  import api from '../../shared/api.js';
+
+  // ── Auth guard ─────────────────────────────────────────────
+  if (!api.isAuthenticated() || api.getRole() !== 'Admin') {
+    window.location.href = '../../login.html';
+  }
+
+  // ── User info ──────────────────────────────────────────────
+  const user = api.getUser();
+  if (user) {
+    document.getElementById('user-name').textContent   = user.nombre;
+    document.getElementById('user-avatar').textContent = user.nombre?.charAt(0).toUpperCase() ?? 'A';
+  }
+
+  document.getElementById('btn-logout').addEventListener('click', () => api.logout());
+
+  // ── State ──────────────────────────────────────────────────
+  let vehicles   = [];
+  let keysCache  = {};
+  let pricingKeyId    = null;
+  let pricingVehicleName = '';
+  let priceModal, toastEl;
+  let deletingKeyId = null;
+  let deleteKeyModal;
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    priceModal = new bootstrap.Modal(document.getElementById('price-modal'));
+    toastEl    = new bootstrap.Toast(document.getElementById('toast'), { delay: 3000 });
+    deleteKeyModal = new bootstrap.Modal(document.getElementById('delete-key-modal'));
+    await loadBrands();
+    await loadVehicles();
+    
+  });
+
+  // ── Load brands ────────────────────────────────────────────
+  async function loadBrands() {
+    const res = await api.brands.getAll();
+    if (!res?.success) return;
+    const sel = document.getElementById('f-brand');
+    res.data.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.name; opt.textContent = b.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  // ── Load vehicles ──────────────────────────────────────────
+  async function loadVehicles(params = {}) {
+    const results = document.getElementById('results');
+    results.innerHTML = `
+      <div class="state-box">
+        <div class="spinner-border text-primary mb-3" style="width:32px;height:32px"></div>
+        <p>Cargando...</p>
+      </div>`;
+
+    const res = await api.vehicles.getAll(params);
+    if (!res?.success) return;
+    vehicles = res.data;
+    keysCache = {};
+
+    document.getElementById('results-count').textContent =
+      `${vehicles.length} vehículos encontrados`;
+
+    if (vehicles.length === 0) {
+      results.innerHTML = `
+        <div class="state-box">
+          <i class="bi bi-search"></i>
+          <p>No se encontraron vehículos</p>
+        </div>`;
+      return;
+    }
+
+    results.innerHTML = vehicles.map((v, i) => `
+      <div class="key-card" id="kcard-${i}">
+        <div class="key-header" data-idx="${i}" data-vid="${v.id}">
+          <div class="key-icon">🚗</div>
+          <div class="key-info">
+            <h6>${v.brand} ${v.model}</h6>
+            <p>
+              <span class="brand-pill">${v.brand}</span>
+              ${v.yearStart} – ${v.yearEnd}
+            </p>
+          </div>
+          <i class="bi bi-chevron-down chevron"></i>
+        </div>
+        <div class="key-detail" id="kdetail-${i}">
+          <div class="state-box" style="padding:20px">
+            <div class="spinner-border" style="width:24px;height:24px;border-width:2px;color:var(--klau-primary)"></div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    // Toggle listeners
+    document.querySelectorAll('.key-header').forEach(header => {
+      header.addEventListener('click', () => {
+        const idx = parseInt(header.dataset.idx);
+        const vid = parseInt(header.dataset.vid);
+        toggleCard(idx, vid);
+      });
+    });
+  }
+
+  // ── Toggle card ────────────────────────────────────────────
+  async function toggleCard(idx, vehicleId) {
+    const card   = document.getElementById(`kcard-${idx}`);
+    const detail = document.getElementById(`kdetail-${idx}`);
+    const isOpen = card.classList.contains('open');
+
+    document.querySelectorAll('.key-card.open').forEach(c => c.classList.remove('open'));
+    if (isOpen) return;
+
+    card.classList.add('open');
+
+    if (!keysCache[vehicleId]) {
+      const res = await api.carkeys.getByVehicle(vehicleId);
+      keysCache[vehicleId] = res?.success ? res.data : [];
+    }
+
+    renderDetail(detail, keysCache[vehicleId], vehicles[idx]);
+  }
+
+  // ── Render detail ──────────────────────────────────────────
+ function renderDetail(container, keyList, vehicle) {
+    if (!keyList || keyList.length === 0) {
+      container.innerHTML = `
+        <div class="state-box" style="padding:20px">
+          <i class="bi bi-key" style="font-size:28px"></i>
+          <p>Sin llaves registradas</p>
+          <a href="llave-form.html?vehicleId=${vehicle.id}"
+             class="btn-search mt-3" style="display:inline-flex;gap:6px;text-decoration:none">
+            <i class="bi bi-plus-lg"></i> Agregar llave
+          </a>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      ${keyList.map((k, i) => `
+      <div ${i > 0 ? 'style="margin-top:20px;padding-top:20px;border-top:1px solid #f3f4f6"' : ''}>
+
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span style="font-size:13px;font-weight:700;color:var(--klau-dark)">
+            Llave #${i + 1}
+          </span>
+          <div class="key-actions">
+            <button class="btn-price" data-keyid="${k.id}" data-vname="${vehicle.brand} ${vehicle.model}">
+              <i class="bi bi-currency-dollar"></i>
+              ${k.price
+                ? `$${Number(k.price).toLocaleString('es-MX', {minimumFractionDigits:2})}`
+                : 'Precio'}
+            </button>
+            <a href="llave-form.html?keyId=${k.id}"
+               class="btn-edit-sm" style="text-decoration:none">
+              <i class="bi bi-pencil-fill"></i> Editar
+            </a>
+            <button class="btn-del-key" data-keyid="${k.id}">
+              <i class="bi bi-trash3-fill"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-section">Control remoto</div>
+        <div class="detail-grid">
+          ${field('FCC ID',      k.fccId)}
+          ${field('Frecuencia',  k.frequency)}
+          ${field('Pila',        k.battery)}
+          ${field('Código',      k.codeRequired)}
+        </div>
+
+        <div class="detail-section">Llave y Transponder</div>
+        <div class="detail-grid">
+          ${field('Sistema',     k.system)}
+          ${field('Transponder', k.transponder)}
+          ${field('Lishi / AP',  k.lishiAp)}
+        </div>
+
+        <div class="detail-section">Cortes</div>
+        <div class="d-flex flex-wrap gap-2">
+          ${k.cuts?.map(c => `<span class="cut-pill">${c.type}: ${c.value}</span>`).join('') || '—'}
+        </div>
+
+        <div class="detail-section">Referencias</div>
+        <div class="detail-grid">
+          ${field('Xhorse', k.xhorse)}
+          ${field('KeyDIY', k.keydiy)}
+        </div>
+
+        ${k.tools?.length > 0 ? `
+          <div class="detail-section">Equipos de programación</div>
+          <div class="d-flex flex-wrap gap-2">
+            ${k.tools.map(t => `<span class="tool-pill">${t}</span>`).join('')}
+          </div>
+        ` : ''}
+
+        ${k.notes ? `
+          <div class="detail-section">Nota</div>
+          <div style="font-size:13px;color:#6b7280;background:#f9fafb;padding:10px 12px;border-radius:8px">
+            ${k.notes}
+          </div>
+        ` : ''}
+
+      </div>
+    `).join('')}`;
+
+    // Price button listeners
+    container.querySelectorAll('.btn-price').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pricingKeyId = parseInt(btn.dataset.keyid);
+        pricingVehicleName = btn.dataset.vname;
+        document.getElementById('price-vehicle-name').textContent = pricingVehicleName;
+        document.getElementById('f-price').value = '';
+        priceModal.show();
+      });
+    });
+
+    // Delete key listeners
+    container.querySelectorAll('.btn-del-key').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deletingKeyId = parseInt(btn.dataset.keyid);
+        deleteKeyModal.show();
+      });
+    });
+  }
+
+  function field(label, value) {
+    if (!value) return '';
+    return `
+      <div class="detail-item">
+        <div class="label">${label}</div>
+        <div class="value">${value}</div>
+      </div>`;
+  }
+
+  // ── Save price ─────────────────────────────────────────────
+  window.savePrice = async function() {
+    const amount = parseFloat(document.getElementById('f-price').value);
+    if (!amount || amount <= 0) {
+      showToast('Ingresa un precio válido ❌', 'danger');
+      return;
+    }
+
+    document.getElementById('btn-save-price').disabled = true;
+    const res = await api.carkeys.setPrice(pricingKeyId, amount);
+    document.getElementById('btn-save-price').disabled = false;
+
+    if (res?.success) {
+      priceModal.hide();
+      showToast('Precio actualizado ✅', 'success');
+      // Refresh cache for this vehicle
+      const v = vehicles.find(v => {
+        const cached = keysCache[v.id];
+        return cached?.some(k => k.id === pricingKeyId);
+      });
+      if (v) delete keysCache[v.id];
+    } else {
+      showToast('Error al actualizar precio ❌', 'danger');
+    }
+  };
+
+  // ── Search ─────────────────────────────────────────────────
+  document.getElementById('btn-search').addEventListener('click', () => {
+    const params = {};
+    const brand = document.getElementById('f-brand').value;
+    const model = document.getElementById('f-model').value.trim();
+    const year  = document.getElementById('f-year').value;
+    if (brand) params.brand = brand;
+    if (model) params.model = model;
+    if (year)  params.year  = year;
+    loadVehicles(params);
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    document.getElementById('f-brand').value = '';
+    document.getElementById('f-model').value = '<option value="">Todos los modelos</option>';
+    document.getElementById('f-year').value  = '';
+    loadVehicles();
+  });
+
+  ['f-model', 'f-year'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('btn-search').click();
+    });
+  });
+
+  // ── Toast ──────────────────────────────────────────────────
+  function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    toast.className = `toast align-items-center border-0 text-white bg-${type === 'success' ? 'success' : 'danger'}`;
+    document.getElementById('toast-msg').textContent = msg;
+    toastEl.show();
+  }
+
+  document.getElementById('btn-confirm-del-key').addEventListener('click', async () => {
+    const res = await api.carkeys.delete(deletingKeyId);
+    deleteKeyModal.hide();
+    if (res?.success) {
+      showToast('Llave eliminada ✅', 'success');
+      // Limpiar cache del vehículo afectado
+      Object.keys(keysCache).forEach(vid => {
+        if (keysCache[vid]?.some(k => k.id === deletingKeyId)) {
+          delete keysCache[vid];
+        }
+      });
+      // Cerrar card
+      document.querySelectorAll('.key-card.open').forEach(c => c.classList.remove('open'));
+    } else {
+      showToast('Error al eliminar llave ❌', 'danger');
+    }
+  });
+
+  // ── Brand change → load models ─────────────────────────────
+  document.getElementById('f-brand').addEventListener('change', () => {
+    loadModels();
+  });
+
+  // ── Load models ────────────────────────────────────────────
+  async function loadModels() {
+    const brand    = document.getElementById('f-brand').value;
+    const modelSel = document.getElementById('f-model');
+    modelSel.innerHTML = '<option value="">Todos los modelos</option>';
+    if (!brand) return;
+
+    const res = await api.vehicles.getAll({ brand });
+    if (!res?.success) return;
+
+    const models = [...new Set(res.data.map(v => v.model))].sort();
+    models.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m; opt.textContent = m;
+      modelSel.appendChild(opt);
+    });
+  }
+</script>
+<!-- ── Modal confirmar eliminar llave ────────────────────────── -->
+<div class="modal fade" id="delete-key-modal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content" style="border-radius:16px;border:none">
+      <div class="modal-body p-4 text-center">
+        <div style="width:52px;height:52px;background:#fff0f0;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px;color:#dc2626">
+          <i class="bi bi-trash3-fill"></i>
+        </div>
+        <h6 style="font-weight:700;color:#1a1a2e;margin-bottom:6px">¿Eliminar llave?</h6>
+        <p style="font-size:13px;color:#6b7280;margin-bottom:20px">
+          Esta acción no se puede deshacer.
+        </p>
+        <div class="d-flex gap-2">
+          <button class="btn-cancel w-100" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn-delete w-100" id="btn-confirm-del-key">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
